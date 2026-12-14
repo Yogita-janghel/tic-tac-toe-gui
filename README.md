@@ -12,4 +12,3 @@ An interactive browser-based Tic-Tac-Toe game built with HTML, CSS, and JavaScri
 ## How to Run
 1. Download or copy `index.html`.
 2. Open `index.html` in any web browser (or paste it into an online HTML/web runner).
-3. 
