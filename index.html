@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tic-Tac-Toe</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .game-card {
+      width: 100%;
+      max-width: 420px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 16px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #0f172a;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      border-radius: 8px;
+      padding: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .score-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 8px;
+    }
+
+    .score-label {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .score-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .status-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 18px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .cell:active {
+      transform: scale(0.95);
+    }
+
+    .cell.x {
+      color: #38bdf8;
+    }
+
+    .cell.o {
+      color: #f472b6;
+    }
+
+    .cell.win-cell {
+      background: rgba(74, 222, 128, 0.16);
+      border-color: #4ade80;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .restart-btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+    }
+
+    .restart-btn:active {
+      background: #1d4ed8;
+    }
+
+    .reset-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid #475569;
+    }
+
+    .reset-btn:active {
+      background: #334155;
+    }
+
+    .win-text { color: #4ade80; }
+    .draw-text { color: #facc15; }
+  </style>
+</head>
+<body>
+  <div class="game-card">
+    <h1>Tic-Tac-Toe</h1>
+    <p class="subtitle" id="subtitle-text">Play with a friend or challenge the computer</p>
+
+    <div class="mode-switch">
+      <button class="mode-btn" id="pvp-btn" onclick="setMode('pvp')">2 Players</button>
+      <button class="mode-btn active" id="ai-btn" onclick="setMode('ai')">Vs Computer</button>
+    </div>
+
+    <div class="scoreboard">
+      <div class="score-box">
+        <div class="score-label" id="x-label">You (X)</div>
+        <div class="score-value" id="x-score">0</div>
+      </div>
+      <div class="score-box">
+        <div class="score-label">Draws</div>
+        <div class="score-value" id="draw-score">0</div>
+      </div>
+      <div class="score-box">
+        <div class="score-label" id="o-label">Computer (O)</div>
+        <div class="score-value" id="o-score">0</div>
+      </div>
+    </div>
+
+    <div class="status-box" id="status-text">Your Turn (X)</div>
+
+    <div class="board" id="board">
+      <button class="cell" data-index="0"></button>
+      <button class="cell" data-index="1"></button>
+      <button class="cell" data-index="2"></button>
+      <button class="cell" data-index="3"></button>
+      <button class="cell" data-index="4"></button>
+      <button class="cell" data-index="5"></button>
+      <button class="cell" data-index="6"></button>
+      <button class="cell" data-index="7"></button>
+      <button class="cell" data-index="8"></button>
+    </div>
+
+    <div class="controls">
+      <button class="btn restart-btn" onclick="restartRound()">Restart Round</button>
+      <button class="btn reset-btn" onclick="resetScores()">Reset Score</button>
+    </div>
+  </div>
+
+  <script>
+    let boardState = Array(9).fill("");
+    let currentPlayer = "X";
+    let gameActive = true;
+    let gameMode = "ai"; // "ai" or "pvp"
+    let isComputerThinking = false;
+
+    let xScore = 0;
+    let oScore = 0;
+    let drawScore = 0;
+
+    const winPatterns = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6]
+    ];
+
+    const cells = document.querySelectorAll(".cell");
+    const statusEl = document.getElementById("status-text");
+    const xLabelEl = document.getElementById("x-label");
+    const oLabelEl = document.getElementById("o-label");
+    const subtitleEl = document.getElementById("subtitle-text");
+
+    cells.forEach((cell) => {
+      cell.addEventListener("click", () => handleCellClick(cell));
+    });
+
+    function getTurnMessage(player) {
+      if (gameMode === "ai") {
+        return player === "X" ? "Your Turn (X)" : "Computer's Turn (O)";
+      }
+      return `Player ${player}'s Turn`;
+    }
+
+    function getWinMessage(player) {
+      if (gameMode === "ai") {
+        return player === "X" ? "You Win!" : "Computer Wins!";
+      }
+      return `Player ${player} Wins!`;
+    }
+
+    function setMode(mode) {
+      gameMode = mode;
+      isComputerThinking = false;
+
+      document.getElementById("pvp-btn").classList.toggle("active", mode === "pvp");
+      document.getElementById("ai-btn").classList.toggle("active", mode === "ai");
+
+      if (mode === "ai") {
+        xLabelEl.textContent = "You (X)";
+        oLabelEl.textContent = "Computer (O)";
+        subtitleEl.textContent = "Tap a box to play against the computer";
+      } else {
+        xLabelEl.textContent = "Player X";
+        oLabelEl.textContent = "Player O";
+        subtitleEl.textContent = "Two-player pass & play on screen";
+      }
+
+      resetScores();
+    }
+
+    function handleCellClick(cell) {
+      const index = Number(cell.getAttribute("data-index"));
+
+      if (!gameActive || isComputerThinking || boardState[index] !== "") {
+        return;
+      }
+
+      if (gameMode === "ai" && currentPlayer !== "X") {
+        return;
+      }
+
+      makeMove(index, currentPlayer);
+
+      if (gameActive && gameMode === "ai" && currentPlayer === "O") {
+        isComputerThinking = true;
+        statusEl.className = "status-box";
+        statusEl.textContent = "Computer is thinking...";
+
+        setTimeout(() => {
+          if (!gameActive || gameMode !== "ai") {
+            isComputerThinking = false;
+            return;
+          }
+          const aiMoveIndex = pickComputerMove();
+          isComputerThinking = false;
+          if (aiMoveIndex !== null) {
+            makeMove(aiMoveIndex, "O");
+          }
+        }, 320);
+      }
+    }
+
+    function makeMove(index, player) {
+      boardState[index] = player;
+      const cell = cells[index];
+      cell.textContent = player;
+      cell.classList.add(player.toLowerCase());
+
+      const winningCombo = checkWinner();
+      if (winningCombo) {
+        gameActive = false;
+        winningCombo.forEach((idx) => cells[idx].classList.add("win-cell"));
+        statusEl.className = "status-box win-text";
+        statusEl.textContent = getWinMessage(player);
+
+        if (player === "X") {
+          xScore++;
+          document.getElementById("x-score").textContent = xScore;
+        } else {
+          oScore++;
+          document.getElementById("o-score").textContent = oScore;
+        }
+        return;
+      }
+
+      if (!boardState.includes("")) {
+        gameActive = false;
+        drawScore++;
+        document.getElementById("draw-score").textContent = drawScore;
+        statusEl.className = "status-box draw-text";
+        statusEl.textContent = "It's a Draw!";
+        return;
+      }
+
+      currentPlayer = player === "X" ? "O" : "X";
+      statusEl.className = "status-box";
+      statusEl.textContent = getTurnMessage(currentPlayer);
+    }
+
+    function findWinningSpot(player) {
+      for (const [a, b, c] of winPatterns) {
+        const line = [boardState[a], boardState[b], boardState[c]];
+        const indices = [a, b, c];
+        const playerCount = line.filter((val) => val === player).length;
+        const emptyCount = line.filter((val) => val === "").length;
+
+        if (playerCount === 2 && emptyCount === 1) {
+          const emptyPos = line.indexOf("");
+          return indices[emptyPos];
+        }
+      }
+      return null;
+    }
+
+    function pickComputerMove() {
+      // 1. Win if possible
+      const winMove = findWinningSpot("O");
+      if (winMove !== null) return winMove;
+
+      // 2. Block opponent's winning move
+      const blockMove = findWinningSpot("X");
+      if (blockMove !== null) return blockMove;
+
+      // 3. Take center if open
+      if (boardState[4] === "") return 4;
+
+      // 4. Take a random available cell
+      const emptyCells = boardState
+        .map((val, idx) => (val === "" ? idx : null))
+        .filter((idx) => idx !== null);
+
+      if (emptyCells.length === 0) return null;
+      return emptyCells[Math.floor(Math.random() * emptyCells.length)];
+    }
+
+    function checkWinner() {
+      for (const pattern of winPatterns) {
+        const [a, b, c] = pattern;
+        if (
+          boardState[a] !== "" &&
+          boardState[a] === boardState[b] &&
+          boardState[a] === boardState[c]
+        ) {
+          return pattern;
+        }
+      }
+      return null;
+    }
+
+    function restartRound() {
+      boardState = Array(9).fill("");
+      currentPlayer = "X";
+      gameActive = true;
+      isComputerThinking = false;
+      statusEl.className = "status-box";
+      statusEl.textContent = getTurnMessage("X");
+
+      cells.forEach((cell) => {
+        cell.textContent = "";
+        cell.className = "cell";
+      });
+    }
+
+    function resetScores() {
+      xScore = 0;
+      oScore = 0;
+      drawScore = 0;
+      document.getElementById("x-score").textContent = 0;
+      document.getElementById("o-score").textContent = 0;
+      document.getElementById("draw-score").textContent = 0;
+      restartRound();
+    }
+  </script>
+</body>
+  </html>
+      
